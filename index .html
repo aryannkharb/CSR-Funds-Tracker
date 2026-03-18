@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India CSR Management Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1117;--surface:#181c27;--surface2:#1e2333;--surface3:#242840;
+  --border:#2a2f45;--border2:#353b57;
+  --text:#e8eaf6;--text2:#9199c4;--text3:#5a6191;
+  --accent:#4f7cff;--accent2:#7c9fff;--accent-bg:rgba(79,124,255,0.12);
+  --green:#2dd4a0;--green-bg:rgba(45,212,160,0.12);
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,0.12);
+  --red:#ff5c7a;--red-bg:rgba(255,92,122,0.12);
+  --purple:#a78bfa;--purple-bg:rgba(167,139,250,0.12);
+  --teal:#22d3ee;--teal-bg:rgba(34,211,238,0.1);
+  --radius:10px;--radius-lg:14px;
+  --font-display:'DM Serif Display',serif;
+  --font:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.logo{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-title{font-family:var(--font-display);font-size:17px;color:var(--text);line-height:1.2}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:3px;letter-spacing:0.5px;text-transform:uppercase}
+.nav{padding:12px 0;flex:1}
+.nav-section{padding:6px 16px 4px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:var(--text2);font-size:13px;transition:all 0.15s;border-left:2px solid transparent}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-bg);color:var(--accent2);border-left-color:var(--accent)}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:0.7}
+.nav-item.active .nav-icon{opacity:1}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;padding:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:15px;font-weight:500;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-badge{background:var(--red-bg);color:var(--red);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.search-wrap{position:relative}
+.search-wrap input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 12px 7px 34px;border-radius:var(--radius);font-size:13px;width:220px;font-family:var(--font)}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.content{padding:24px 28px}
+
+/* SECTION pages */
+.page{display:none}
+.page.active{display:block}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--accent)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.amber::before{background:var(--amber)}
+.stat-card.red::before{background:var(--red)}
+.stat-card.purple::before{background:var(--purple)}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.stat-value{font-size:24px;font-weight:600;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:6px}
+
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.pipeline-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.pipeline-header{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pipeline-stage{font-size:12px;font-weight:500;color:var(--text2)}
+.pipeline-count{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.pipeline-body{padding:10px;display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto}
+.pipeline-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;transition:border-color 0.15s}
+.pipeline-card:hover{border-color:var(--border2)}
+.pc-company{font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px}
+.pc-project{font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.3}
+.pc-meta{display:flex;justify-content:space-between;align-items:center}
+.pc-amount{font-size:11px;color:var(--green);font-weight:500}
+.pc-days{font-size:10px;color:var(--text3)}
+
+/* TABLES */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.table-toolbar{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.table-title{font-size:14px;font-weight:500;color:var(--text);margin-right:auto}
+.filter-select{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:6px 10px;border-radius:8px;font-size:12px;font-family:var(--font);cursor:pointer}
+.filter-select:focus{outline:none;border-color:var(--accent)}
+.btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:var(--font);transition:all 0.15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 16px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);background:var(--surface);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:11px 16px;font-size:13px;color:var(--text);vertical-align:middle}
+.td-secondary{color:var(--text2);font-size:12px}
+.td-muted{color:var(--text3);font-size:11px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-blue{background:var(--accent-bg);color:var(--accent2)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+.b-teal{background:var(--teal-bg);color:var(--teal)}
+.b-gray{background:rgba(90,97,145,0.15);color:var(--text3)}
+
+/* PROGRESS */
+.prog-wrap{display:flex;align-items:center;gap:8px}
+.prog-bar{flex:1;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;min-width:60px}
+.prog-fill{height:100%;border-radius:2px}
+.prog-pct{font-size:11px;color:var(--text2);min-width:28px;text-align:right}
+
+/* COMPLIANCE METER */
+.comp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+.comp-ring{width:72px;height:72px;margin:0 auto 12px;position:relative}
+.comp-ring svg{transform:rotate(-90deg)}
+.comp-ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+.form-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;font-family:var(--font);transition:border-color 0.15s}
+.form-input:focus{outline:none;border-color:var(--accent)}
+.form-input::placeholder{color:var(--text3)}
+.form-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;font-family:var(--font);width:100%;cursor:pointer}
+.form-select:focus{outline:none;border-color:var(--accent)}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+.success-msg{color:var(--green);font-size:13px;margin-top:10px}
+.error-msg{color:var(--red);font-size:13px;margin-top:10px}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--border);position:relative}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tl-content{flex:1}
+.tl-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.tl-sub{font-size:12px;color:var(--text2)}
+.tl-date{font-size:11px;color:var(--text3);white-space:nowrap}
+
+/* SECTION HEADERS */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:16px;font-weight:500;color:var(--text)}
+.section-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--border);justify-content:flex-end}
+.page-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font)}
+.page-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.page-btn:hover:not(.active){border-color:var(--border2);color:var(--text)}
+.page-info{font-size:12px;color:var(--text3);margin-right:auto}
+
+/* IMPACT METRICS */
+.impact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.impact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-align:center}
+.impact-icon{font-size:24px;margin-bottom:8px}
+.impact-value{font-size:22px;font-weight:600;color:var(--text);margin-bottom:4px}
+.impact-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+
+/* ALERT BANNER */
+.alert-bar{background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.25);border-radius:var(--radius);padding:10px 16px;margin-bottom:20px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--amber)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-title">India CSR<br>Command Centre</div>
+    <div class="logo-sub">FY 2024–25</div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('pipeline')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M2 4h12M2 8h9M2 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      CSR Pipeline
+    </div>
+    <div class="nav-section">Management</div>
+    <div class="nav-item" onclick="showPage('companies')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M2 14V5l6-4 6 4v9H2z" stroke="currentColor" stroke-width="1.2"/><rect x="6" y="9" width="4" height="5" rx="0.5" fill="currentColor" opacity=".4"/></svg>
+      Companies
+    </div>
+    <div class="nav-item" onclick="showPage('projects')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Projects
+    </div>
+    <div class="nav-item" onclick="showPage('funding')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v1.5M8 9.5V11M6.5 9a1.5 1.5 0 003 0c0-1-1.5-1.5-1.5-2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Funding & Budget
+    </div>
+    <div class="nav-section">Compliance</div>
+    <div class="nav-item" onclick="showPage('compliance')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M8 1.5L2 4v5c0 3 2.5 5.5 6 6 3.5-.5 6-3 6-6V4L8 1.5z" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 8l2 2 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      MCA / ROC Filing
+    </div>
+    <div class="nav-item" onclick="showPage('reporting')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><path d="M3 2h10v12H3z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.5 6h5M5.5 9h3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Impact Reporting
+    </div>
+    <div class="nav-section">Data</div>
+    <div class="nav-item" onclick="showPage('add')">
+      <svg class="nav-icon" fill="none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Add Entry
+    </div>
+  </div>
+  <div class="sidebar-footer">Section 135 · Companies Act 2013</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <div class="topbar-badge" id="alert-count">12 alerts</div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search companies, projects..." oninput="globalSearch(this.value)" id="global-search">
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="alert-bar" id="dashboard-alert">
+        ⚠ 12 companies have MCA filing deadlines within 30 days · 3 projects are overspent · 5 companies below 2% mandate threshold
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-label">Total Companies</div><div class="stat-value" id="ds-companies">0</div><div class="stat-sub">All types tracked</div></div>
+        <div class="stat-card green"><div class="stat-label">Active Projects</div><div class="stat-value" id="ds-projects">0</div><div class="stat-sub">Across all sectors</div></div>
+        <div class="stat-card amber"><div class="stat-label">Total CSR Corpus</div><div class="stat-value" id="ds-corpus">₹0</div><div class="stat-sub">FY 2024–25 (₹ Cr)</div></div>
+        <div class="stat-card red"><div class="stat-label">Total Spent</div><div class="stat-value" id="ds-spent">₹0</div><div class="stat-sub" id="ds-spent-pct">0% utilised</div></div>
+        <div class="stat-card purple"><div class="stat-label">Beneficiaries</div><div class="stat-value" id="ds-benef">0</div><div class="stat-sub">People impacted</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-hdr"><div><div class="section-title">Spend by theme</div><div class="section-sub">₹ Crore allocated</div></div></div>
+          <div id="theme-bars"></div>
+        </div>
+        <div class="card">
+          <div class="section-hdr"><div><div class="section-title">Company type breakdown</div></div></div>
+          <div id="type-bars"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:14px">State-wise project distribution</div>
+          <div id="state-bars"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:14px">Recent activity</div>
+          <div class="timeline" id="activity-feed"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIPELINE PAGE -->
+    <div class="page" id="page-pipeline">
+      <div class="section-hdr">
+        <div><div class="section-title">CSR Project Pipeline</div><div class="section-sub">End-to-end lifecycle from planning to audit</div></div>
+        <button class="btn btn-primary" onclick="showPage('add')">+ Add Project</button>
+      </div>
+      <div class="pipeline" id="pipeline-board"></div>
+    </div>
+
+    <!-- COMPANIES PAGE -->
+    <div class="page" id="page-companies">
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <span class="table-title">All Companies <span id="co-count" style="color:var(--text3);font-size:12px"></span></span>
+          <select class="filter-select" onchange="filterCompanies('type',this.value)">
+            <option value="">All types</option>
+            <option>Listed – BSE/NSE</option>
+            <option>PSU</option>
+            <option>Private Unlisted</option>
+          </select>
+          <select class="filter-select" onchange="filterCompanies('status',this.value)">
+            <option value="">All statuses</option>
+            <option>Compliant</option>
+            <option>At Risk</option>
+            <option>Non-Compliant</option>
+          </select>
+          <select class="filter-select" onchange="filterCompanies('sector',this.value)" id="sector-filter">
+            <option value="">All sectors</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Company</th><th>Type</th><th>Sector</th><th>Net Profit (₹ Cr)</th><th>2% Mandate</th><th>Actual Spend</th><th>Surplus/Deficit</th><th>Projects</th><th>Status</th><th>MCA Filing</th>
+          </tr></thead>
+          <tbody id="companies-tbody"></tbody>
+        </table>
+        </div>
+        <div class="pagination">
+          <span class="page-info" id="co-page-info"></span>
+          <button class="page-btn" onclick="changePage('co',-1)">‹</button>
+          <span id="co-page-nums"></span>
+          <button class="page-btn" onclick="changePage('co',1)">›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS PAGE -->
+    <div class="page" id="page-projects">
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <span class="table-title">All Projects <span id="pr-count" style="color:var(--text3);font-size:12px"></span></span>
+          <select class="filter-select" onchange="filterProjects('stage',this.value)">
+            <option value="">All stages</option>
+            <option>Planning</option><option>Approved</option><option>Active</option><option>Reporting</option><option>Audited</option>
+          </select>
+          <select class="filter-select" onchange="filterProjects('theme',this.value)" id="theme-filter">
+            <option value="">All themes</option>
+          </select>
+          <select class="filter-select" onchange="filterProjects('state',this.value)" id="state-filter">
+            <option value="">All states</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Project</th><th>Company</th><th>Theme</th><th>State</th><th>Budget (₹ Cr)</th><th>Spent</th><th>Progress</th><th>Beneficiaries</th><th>Stage</th><th>Deadline</th>
+          </tr></thead>
+          <tbody id="projects-tbody"></tbody>
+        </table>
+        </div>
+        <div class="pagination">
+          <span class="page-info" id="pr-page-info"></span>
+          <button class="page-btn" onclick="changePage('pr',-1)">‹</button>
+          <span id="pr-page-nums"></span>
+          <button class="page-btn" onclick="changePage('pr',1)">›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FUNDING PAGE -->
+    <div class="page" id="page-funding">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card green"><div class="stat-label">Total Corpus</div><div class="stat-value" id="f-corpus">₹0</div><div class="stat-sub">Allocated FY 2024-25</div></div>
+        <div class="stat-card blue"><div class="stat-label">Disbursed</div><div class="stat-value" id="f-disbursed">₹0</div><div class="stat-sub" id="f-pct">0% of corpus</div></div>
+        <div class="stat-card amber"><div class="stat-label">Pending Disbursement</div><div class="stat-value" id="f-pending">₹0</div><div class="stat-sub">Approved, not released</div></div>
+        <div class="stat-card red"><div class="stat-label">Unspent (Sec 135(6))</div><div class="stat-value" id="f-unspent">₹0</div><div class="stat-sub">Transfer to Fund required</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <span class="table-title">Fund Disbursement Tracker</span>
+          <select class="filter-select" onchange="filterFunding(this.value)">
+            <option value="">All stages</option>
+            <option>Pending Approval</option><option>Approved</option><option>Disbursed</option><option>Unspent – Transfer Required</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Company</th><th>Project</th><th>Sanctioned (₹ Cr)</th><th>Released (₹ Cr)</th><th>Utilised (₹ Cr)</th><th>Unspent (₹ Cr)</th><th>Fund Status</th><th>Section 135(6)</th><th>Transfer Deadline</th>
+          </tr></thead>
+          <tbody id="funding-tbody"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE PAGE -->
+    <div class="page" id="page-compliance">
+      <div class="comp-grid">
+        <div class="comp-card" style="text-align:center">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px">Section 135 Compliance Rate</div>
+          <div style="font-size:40px;font-weight:600;color:var(--green)" id="comp-rate">0%</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:6px" id="comp-rate-sub">0 of 0 companies compliant</div>
+        </div>
+        <div class="comp-card" style="text-align:center">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px">MCA Annual Report Filed</div>
+          <div style="font-size:40px;font-weight:600;color:var(--accent2)" id="comp-filed">0%</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:6px" id="comp-filed-sub">CSR-2 forms submitted</div>
+        </div>
+        <div class="comp-card" style="text-align:center">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px">Penalty Risk (Sec 135(7))</div>
+          <div style="font-size:40px;font-weight:600;color:var(--red)" id="comp-risk">0</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:6px">Companies at risk of penalty</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <span class="table-title">Compliance Register</span>
+          <select class="filter-select" onchange="filterCompliance(this.value)">
+            <option value="">All</option>
+            <option>Compliant</option><option>At Risk</option><option>Non-Compliant</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Company</th><th>Type</th><th>Mandate (₹ Cr)</th><th>Spend (₹ Cr)</th><th>Gap</th><th>CSR-2 Filed</th><th>Board Resolution</th><th>CSR Committee</th><th>Audit Done</th><th>Status</th>
+          </tr></thead>
+          <tbody id="compliance-tbody"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTING PAGE -->
+    <div class="page" id="page-reporting">
+      <div class="impact-grid">
+        <div class="impact-card"><div class="impact-icon">👥</div><div class="impact-value" id="ir-benef">0</div><div class="impact-label">Total Beneficiaries</div></div>
+        <div class="impact-card"><div class="impact-icon">📚</div><div class="impact-value" id="ir-edu">0</div><div class="impact-label">Students Reached</div></div>
+        <div class="impact-card"><div class="impact-icon">🏥</div><div class="impact-value" id="ir-health">0</div><div class="impact-label">Healthcare Beneficiaries</div></div>
+        <div class="impact-card"><div class="impact-icon">🌱</div><div class="impact-value" id="ir-env">0</div><div class="impact-label">Trees Planted</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:14px">Impact by theme (beneficiaries)</div>
+          <div id="impact-theme-bars"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:14px">Audit & reporting status</div>
+          <div id="audit-status"></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar"><span class="table-title">Project Impact Register</span></div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Project</th><th>Company</th><th>Theme</th><th>Spend (₹ Cr)</th><th>Direct Beneficiaries</th><th>Indirect Beneficiaries</th><th>SDG Goals</th><th>Third-Party Audit</th><th>Report Submitted</th>
+          </tr></thead>
+          <tbody id="reporting-tbody"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD ENTRY PAGE -->
+    <div class="page" id="page-add">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:18px">Add Company</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Company Name *</label><input class="form-input" id="ac-name" placeholder="e.g. Tata Consultancy Services Ltd"></div>
+            <div class="form-group"><label class="form-label">CIN / Registration No.</label><input class="form-input" id="ac-cin" placeholder="L17110MH1973PLC019786"></div>
+            <div class="form-group"><label class="form-label">Company Type *</label><select class="form-select" id="ac-type"><option>Listed – BSE/NSE</option><option>PSU</option><option>Private Unlisted</option></select></div>
+            <div class="form-group"><label class="form-label">Sector</label><select class="form-select" id="ac-sector"><option>IT & Technology</option><option>Banking & Finance</option><option>Energy & Oil</option><option>Steel & Metals</option><option>FMCG</option><option>Pharma & Healthcare</option><option>Infrastructure</option><option>Telecom</option><option>Auto & Manufacturing</option><option>Chemicals</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">Net Profit FY 2024-25 (₹ Cr)</label><input class="form-input" id="ac-profit" type="number" placeholder="0.00"></div>
+            <div class="form-group"><label class="form-label">CSR Budget Allocated (₹ Cr)</label><input class="form-input" id="ac-budget" type="number" placeholder="0.00"></div>
+            <div class="form-group"><label class="form-label">HQ State</label><select class="form-select" id="ac-state"><option>Maharashtra</option><option>Gujarat</option><option>Karnataka</option><option>Tamil Nadu</option><option>Delhi</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>West Bengal</option><option>Telangana</option><option>Jharkhand</option><option>Odisha</option><option>Punjab</option><option>Haryana</option><option>Kerala</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">CSR Committee Formed</label><select class="form-select" id="ac-committee"><option>Yes</option><option>No</option></select></div>
+            <div class="form-group"><label class="form-label">MCA Filing Deadline</label><input class="form-input" id="ac-deadline" type="date"></div>
+            <div class="form-group"><label class="form-label">CSR-2 Filed</label><select class="form-select" id="ac-filed"><option>Yes</option><option>No</option><option>Pending</option></select></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" onclick="addCompany()">Save Company</button><button class="btn btn-ghost" onclick="clearCompanyForm()">Clear</button></div>
+          <div id="ac-msg"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:18px">Add CSR Project</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Project Name *</label><input class="form-input" id="ap-name" placeholder="e.g. Digital Sakhi Programme"></div>
+            <div class="form-group"><label class="form-label">Company *</label><input class="form-input" id="ap-company" placeholder="Company name"></div>
+            <div class="form-group"><label class="form-label">Theme *</label><select class="form-select" id="ap-theme"><option>Education</option><option>Healthcare</option><option>Environment & Sustainability</option><option>Rural Development</option><option>Women Empowerment</option><option>Skill Development</option><option>Sanitation & Clean Water</option><option>Hunger & Poverty</option><option>Sports</option><option>Cultural Heritage</option><option>Disaster Relief</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">Stage</label><select class="form-select" id="ap-stage"><option>Planning</option><option>Approved</option><option>Active</option><option>Reporting</option><option>Audited</option></select></div>
+            <div class="form-group"><label class="form-label">Budget (₹ Cr)</label><input class="form-input" id="ap-budget" type="number" placeholder="0.00"></div>
+            <div class="form-group"><label class="form-label">Spent (₹ Cr)</label><input class="form-input" id="ap-spent" type="number" placeholder="0.00"></div>
+            <div class="form-group"><label class="form-label">Direct Beneficiaries</label><input class="form-input" id="ap-benef" type="number" placeholder="0"></div>
+            <div class="form-group"><label class="form-label">State / Location</label><select class="form-select" id="ap-state"><option>Maharashtra</option><option>Gujarat</option><option>Karnataka</option><option>Tamil Nadu</option><option>Delhi</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>West Bengal</option><option>Telangana</option><option>Jharkhand</option><option>Odisha</option><option>Punjab</option><option>Haryana</option><option>Kerala</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">MCA Deadline</label><input class="form-input" id="ap-deadline" type="date"></div>
+            <div class="form-group"><label class="form-label">Third-Party Audit</label><select class="form-select" id="ap-audit"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Not Required</option></select></div>
+            <div class="form-group full"><label class="form-label">SDG Goals (e.g. SDG 4, SDG 3)</label><input class="form-input" id="ap-sdg" placeholder="SDG 4, SDG 10"></div>
+            <div class="form-group full"><label class="form-label">Notes</label><input class="form-input" id="ap-notes" placeholder="Brief description..."></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" onclick="addProject()">Save Project</button><button class="btn btn-ghost" onclick="clearProjectForm()">Clear</button></div>
+          <div id="ap-msg"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ─────────────── SEED DATA ───────────────
+const COMPANIES_SEED=[
+  {name:"Reliance Industries",cin:"L17110MH1973PLC019786",type:"Listed – BSE/NSE",sector:"Energy & Oil",profit:6000,budget:140,spent:118,state:"Maharashtra",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:4},
+  {name:"Tata Consultancy Services",cin:"L22210MH1995PLC084781",type:"Listed – BSE/NSE",sector:"IT & Technology",profit:4600,budget:95,spent:95,state:"Maharashtra",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:6},
+  {name:"Infosys",cin:"L85110KA1981PLC013115",type:"Listed – BSE/NSE",sector:"IT & Technology",profit:4000,budget:82,spent:62,state:"Karnataka",committee:"Yes",deadline:"2025-03-31",filed:"No",projects:5},
+  {name:"HDFC Bank",cin:"L65920MH1994PLC080618",type:"Listed – BSE/NSE",sector:"Banking & Finance",profit:3000,budget:64,spent:38,state:"Maharashtra",committee:"Yes",deadline:"2025-06-30",filed:"No",projects:3},
+  {name:"ITC Limited",cin:"L16005WB1910PLC001985",type:"Listed – BSE/NSE",sector:"FMCG",profit:4800,budget:98,spent:76,state:"West Bengal",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:5},
+  {name:"NTPC Limited",cin:"L40101DL1975GOI007966",type:"PSU",sector:"Energy & Oil",profit:2200,budget:46,spent:44,state:"Delhi",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:4},
+  {name:"Oil & Natural Gas Corp",cin:"L74899DL1993GOI054155",type:"PSU",sector:"Energy & Oil",profit:3100,budget:65,spent:52,state:"Delhi",committee:"Yes",deadline:"2025-03-31",filed:"No",projects:3},
+  {name:"Steel Authority of India",cin:"L27109DL1973GOI006454",type:"PSU",sector:"Steel & Metals",profit:1800,budget:38,spent:28,state:"Delhi",committee:"Yes",deadline:"2025-06-30",filed:"No",projects:3},
+  {name:"Tata Steel",cin:"L27102TZ1907PLC000260",type:"Listed – BSE/NSE",sector:"Steel & Metals",profit:2200,budget:46,spent:46,state:"Jharkhand",committee:"Yes",deadline:"2024-12-31",filed:"Yes",projects:4},
+  {name:"Wipro",cin:"L32102KA1945PLC020800",type:"Listed – BSE/NSE",sector:"IT & Technology",profit:2800,budget:58,spent:40,state:"Karnataka",committee:"Yes",deadline:"2025-03-31",filed:"No",projects:3},
+  {name:"HUL",cin:"L15140MH1933PLC002030",type:"Listed – BSE/NSE",sector:"FMCG",profit:3600,budget:74,spent:70,state:"Maharashtra",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:5},
+  {name:"Sun Pharma",cin:"L24230GJ1993PLC019050",type:"Listed – BSE/NSE",sector:"Pharma & Healthcare",profit:2000,budget:42,spent:30,state:"Gujarat",committee:"Yes",deadline:"2025-03-31",filed:"No",projects:2},
+  {name:"L&T",cin:"L99999MH1946PLC004768",type:"Listed – BSE/NSE",sector:"Infrastructure",profit:2600,budget:54,spent:42,state:"Maharashtra",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:4},
+  {name:"Bharti Airtel",cin:"L74899DL1995PLC070609",type:"Listed – BSE/NSE",sector:"Telecom",profit:1400,budget:30,spent:20,state:"Delhi",committee:"Yes",deadline:"2025-06-30",filed:"No",projects:2},
+  {name:"Maruti Suzuki",cin:"L34103DL1981PLC011375",type:"Listed – BSE/NSE",sector:"Auto & Manufacturing",profit:3200,budget:66,spent:55,state:"Gujarat",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:3},
+  {name:"Bajaj Finance",cin:"L65910MH1987PLC042961",type:"Listed – BSE/NSE",sector:"Banking & Finance",profit:1800,budget:38,spent:22,state:"Maharashtra",committee:"Yes",deadline:"2025-06-30",filed:"No",projects:2},
+  {name:"Dr Reddy's Labs",cin:"L85195TG1984PLC004507",type:"Listed – BSE/NSE",sector:"Pharma & Healthcare",profit:1100,budget:24,spent:18,state:"Telangana",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:2},
+  {name:"Vedanta Resources",cin:"L13209MH1965PLC291394",type:"Listed – BSE/NSE",sector:"Steel & Metals",profit:2900,budget:60,spent:44,state:"Rajasthan",committee:"Yes",deadline:"2025-03-31",filed:"No",projects:3},
+  {name:"Power Grid Corp",cin:"L40101DL1989GOI038121",type:"PSU",sector:"Energy & Oil",profit:1600,budget:34,spent:30,state:"Delhi",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:2},
+  {name:"Coal India",cin:"L23109WB1973GOI028844",type:"PSU",sector:"Energy & Oil",profit:2600,budget:54,spent:46,state:"West Bengal",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:3},
+  {name:"Adani Ports",cin:"L63090GJ1998PLC034182",type:"Listed – BSE/NSE",sector:"Infrastructure",profit:2100,budget:44,spent:32,state:"Gujarat",committee:"Yes",deadline:"2025-06-30",filed:"No",projects:2},
+  {name:"Pidilite Industries",cin:"L24100MH1969PLC014336",type:"Listed – BSE/NSE",sector:"Chemicals",profit:780,budget:16,spent:14,state:"Maharashtra",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:2},
+  {name:"Avenue Supermarts",cin:"L51900MH2000PLC126473",type:"Listed – BSE/NSE",sector:"FMCG",profit:900,budget:19,spent:10,state:"Maharashtra",committee:"No",deadline:"2025-06-30",filed:"No",projects:1},
+  {name:"Bharat Electronics",cin:"L32309KA1954GOI000787",type:"PSU",sector:"Auto & Manufacturing",profit:1200,budget:26,spent:22,state:"Karnataka",committee:"Yes",deadline:"2025-03-31",filed:"Yes",projects:2},
+  {name:"Torrent Pharma",cin:"L24230GJ1972PLC002126",type:"Private Unlisted",sector:"Pharma & Healthcare",profit:620,budget:13,spent:9,state:"Gujarat",committee:"Yes",deadline:"2025-03-31",filed:"No",projects:1},
+];
+
+const PROJECTS_SEED=[
+  {name:"Vantage Nutrition Programme",company:"Reliance Industries",theme:"Healthcare",stage:"Active",budget:45,spent:38,benef:250000,state:"Gujarat",deadline:"2025-03-31",audit:"Completed",sdg:"SDG 3",notes:""},
+  {name:"JIO Schools Digital Literacy",company:"Reliance Industries",theme:"Education",stage:"Active",budget:40,spent:30,benef:180000,state:"Maharashtra",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 4",notes:""},
+  {name:"Samvaad Digital Literacy",company:"Tata Consultancy Services",theme:"Education",stage:"Audited",budget:35,spent:35,benef:120000,state:"Jharkhand",deadline:"2024-12-31",audit:"Completed",sdg:"SDG 4, SDG 10",notes:""},
+  {name:"BridgeIT Rural Schools",company:"Tata Consultancy Services",theme:"Education",stage:"Active",budget:28,spent:22,benef:85000,state:"Odisha",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 4",notes:""},
+  {name:"Aarohan Rural Dev",company:"Infosys",theme:"Rural Development",stage:"Active",budget:30,spent:22,benef:120000,state:"Karnataka",deadline:"2025-03-31",audit:"Pending",sdg:"SDG 11",notes:""},
+  {name:"Infosys Foundation Healthcare",company:"Infosys",theme:"Healthcare",stage:"Approved",budget:22,spent:8,benef:55000,state:"Tamil Nadu",deadline:"2025-06-30",audit:"Pending",sdg:"SDG 3",notes:""},
+  {name:"Parivartan Skilling",company:"HDFC Bank",theme:"Skill Development",stage:"Active",budget:25,spent:14,benef:55000,state:"Maharashtra",deadline:"2025-06-30",audit:"Pending",sdg:"SDG 8",notes:""},
+  {name:"e-Choupal 3.0",company:"ITC Limited",theme:"Rural Development",stage:"Active",budget:40,spent:32,benef:310000,state:"Uttar Pradesh",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 2, SDG 11",notes:""},
+  {name:"Savera Women Empowerment",company:"ITC Limited",theme:"Women Empowerment",stage:"Active",budget:22,spent:18,benef:42000,state:"Rajasthan",deadline:"2025-03-31",audit:"Completed",sdg:"SDG 5",notes:""},
+  {name:"NTPC Green Initiative",company:"NTPC Limited",theme:"Environment & Sustainability",stage:"Active",budget:20,spent:18,benef:0,state:"Delhi",deadline:"2025-03-31",audit:"Completed",sdg:"SDG 13, SDG 15",notes:"Trees:200000"},
+  {name:"Oorja Skill Development",company:"NTPC Limited",theme:"Skill Development",stage:"Reporting",budget:14,spent:14,benef:28000,state:"Jharkhand",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 8",notes:""},
+  {name:"ONGC Scholarship Programme",company:"Oil & Natural Gas Corp",theme:"Education",stage:"Active",budget:28,spent:22,benef:75000,state:"Delhi",deadline:"2025-03-31",audit:"Pending",sdg:"SDG 4",notes:""},
+  {name:"SAIL Swasthya",company:"Steel Authority of India",theme:"Healthcare",stage:"Active",budget:16,spent:12,benef:90000,state:"Jharkhand",deadline:"2025-06-30",audit:"Pending",sdg:"SDG 3",notes:""},
+  {name:"Tata Steel Community Health",company:"Tata Steel",theme:"Healthcare",stage:"Audited",budget:20,spent:20,benef:130000,state:"Jharkhand",deadline:"2024-12-31",audit:"Completed",sdg:"SDG 3",notes:""},
+  {name:"Wipro Earthian",company:"Wipro",theme:"Environment & Sustainability",stage:"Active",budget:18,spent:12,benef:0,state:"Karnataka",deadline:"2025-03-31",audit:"Pending",sdg:"SDG 13",notes:""},
+  {name:"Wipro Cares Health",company:"Wipro",theme:"Healthcare",stage:"Planning",budget:14,spent:0,benef:0,state:"Tamil Nadu",deadline:"2025-06-30",audit:"Not Required",sdg:"SDG 3",notes:""},
+  {name:"HUL Project Shakti",company:"HUL",theme:"Women Empowerment",stage:"Active",budget:30,spent:28,benef:95000,state:"Maharashtra",deadline:"2025-03-31",audit:"Completed",sdg:"SDG 5, SDG 8",notes:""},
+  {name:"HUL Swachh Aadat",company:"HUL",theme:"Sanitation & Clean Water",stage:"Active",budget:22,spent:20,benef:180000,state:"Uttar Pradesh",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 6",notes:""},
+  {name:"L&T Pandit Deen Dayal",company:"L&T",theme:"Education",stage:"Active",budget:24,spent:18,benef:60000,state:"Maharashtra",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 4",notes:""},
+  {name:"Maruti Suzuki Driving School",company:"Maruti Suzuki",theme:"Skill Development",stage:"Active",budget:28,spent:22,benef:45000,state:"Gujarat",deadline:"2025-03-31",audit:"Completed",sdg:"SDG 8",notes:""},
+  {name:"Coal India Harit Desh",company:"Coal India",theme:"Environment & Sustainability",stage:"Reporting",budget:22,spent:22,benef:0,state:"West Bengal",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 15",notes:"Trees:180000"},
+  {name:"Adani Vidya Mandir",company:"Adani Ports",theme:"Education",stage:"Active",budget:18,spent:12,benef:22000,state:"Gujarat",deadline:"2025-06-30",audit:"Pending",sdg:"SDG 4",notes:""},
+  {name:"Dr Reddy's Integrated Village",company:"Dr Reddy's Labs",theme:"Rural Development",stage:"Active",budget:10,spent:8,benef:35000,state:"Telangana",deadline:"2025-03-31",audit:"Completed",sdg:"SDG 11",notes:""},
+  {name:"Bharti Foundation Satya",company:"Bharti Airtel",theme:"Education",stage:"Active",budget:14,spent:8,benef:48000,state:"Punjab",deadline:"2025-06-30",audit:"Pending",sdg:"SDG 4",notes:""},
+  {name:"Vedanta Nand Ghar",company:"Vedanta Resources",theme:"Education",stage:"Active",budget:28,spent:20,benef:95000,state:"Rajasthan",deadline:"2025-03-31",audit:"In Progress",sdg:"SDG 4, SDG 2",notes:""},
+];
+
+let companies=[...COMPANIES_SEED];
+let projects=[...PROJECTS_SEED];
+
+// pagination state
+let coPage=1,prPage=1;const PER_PAGE=10;
+let coFilter={type:'',status:'',sector:'',search:''};
+let prFilter={stage:'',theme:'',state:'',search:''};
+let compFilter='';
+let fundFilter='';
+
+// ─────────────── UTILS ───────────────
+function fmt(n){return typeof n==='number'?n>=1000?Math.round(n).toLocaleString('en-IN'):parseFloat(n.toFixed(1)):n;}
+function fmtCr(n){return '₹'+fmt(n);}
+function stageBadge(s){const m={Planning:'b-gray',Approved:'b-blue',Active:'b-green',Reporting:'b-amber',Audited:'b-teal'};return `<span class="badge ${m[s]||'b-gray'}">${s}</span>`;}
+function statusBadge(co){
+  const mandate=parseFloat((co.profit*0.02).toFixed(1));
+  const gap=parseFloat((co.spent-mandate).toFixed(1));
+  if(gap>=0)return `<span class="badge b-green">Compliant</span>`;
+  if(gap>=-5)return `<span class="badge b-amber">At Risk</span>`;
+  return `<span class="badge b-red">Non-Compliant</span>`;
+}
+function auditBadge(a){const m={'Completed':'b-green','In Progress':'b-amber','Pending':'b-gray','Not Required':'b-teal'};return `<span class="badge ${m[a]||'b-gray'}">${a}</span>`;}
+function typeBadge(t){const m={'Listed – BSE/NSE':'b-blue','PSU':'b-purple','Private Unlisted':'b-teal'};return `<span class="badge ${m[t]||'b-gray'}">${t}</span>`;}
+function progBar(pct,col='#4f7cff'){return `<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,pct)}%;background:${col}"></div></div><span class="prog-pct">${Math.round(pct)}%</span></div>`;}
+function progColor(pct){return pct>=90?'#2dd4a0':pct>=60?'#f5a623':'#ff5c7a';}
+function daysDiff(d){const now=new Date();const dt=new Date(d);return Math.ceil((dt-now)/(1000*60*60*24));}
+
+// ─────────────── NAV ───────────────
+const PAGE_TITLES={dashboard:'Dashboard',pipeline:'CSR Pipeline',companies:'Companies',projects:'Projects',funding:'Funding & Budget',compliance:'MCA / ROC Filing',reporting:'Impact Reporting',add:'Add Entry'};
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el=>{if(el.getAttribute('onclick')===`showPage('${p}')`)el.classList.add('active');});
+  document.getElementById('page-title').textContent=PAGE_TITLES[p]||p;
+  if(p==='dashboard')renderDashboard();
+  if(p==='pipeline')renderPipeline();
+  if(p==='companies')renderCompanies();
+  if(p==='projects')renderProjects();
+  if(p==='funding')renderFunding();
+  if(p==='compliance')renderCompliance();
+  if(p==='reporting')renderReporting();
+}
+
+// ─────────────── SEARCH ───────────────
+function globalSearch(v){
+  coFilter.search=v.toLowerCase();prFilter.search=v.toLowerCase();
+  renderCompanies();renderProjects();
+}
+
+// ─────────────── DASHBOARD ───────────────
+function barRow(label,val,max,color,sub){
+  const pct=max>0?Math.round(val/max*100):0;
+  return `<div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:5px">
+      <span>${label}</span><span style="color:var(--text3)">${sub||''}</span>
+    </div>
+    <div style="background:var(--surface3);border-radius:3px;height:5px;overflow:hidden">
+      <div style="width:${pct}%;height:100%;background:${color};border-radius:3px"></div>
+    </div>
+  </div>`;
+}
+function renderDashboard(){
+  const totalBudget=companies.reduce((a,c)=>a+c.budget,0);
+  const totalSpent=companies.reduce((a,c)=>a+c.spent,0);
+  const totalBenef=projects.reduce((a,p)=>a+p.benef,0);
+  document.getElementById('ds-companies').textContent=companies.length;
+  document.getElementById('ds-projects').textContent=projects.length;
+  document.getElementById('ds-corpus').textContent=fmtCr(totalBudget)+' Cr';
+  document.getElementById('ds-spent').textContent=fmtCr(totalSpent)+' Cr';
+  document.getElementById('ds-spent-pct').textContent=Math.round(totalSpent/totalBudget*100)+'% utilised';
+  document.getElementById('ds-benef').textContent=totalBenef.toLocaleString('en-IN');
+
+  // theme bars
+  const themes={};
+  projects.forEach(p=>{themes[p.theme]=(themes[p.theme]||0)+p.budget;});
+  const tmax=Math.max(...Object.values(themes));
+  const colors=['#4f7cff','#2dd4a0','#f5a623','#ff5c7a','#a78bfa','#22d3ee','#f97316','#84cc16','#ec4899'];
+  document.getElementById('theme-bars').innerHTML=Object.entries(themes).sort((a,b)=>b[1]-a[1]).map(([t,v],i)=>barRow(t,v,tmax,colors[i%colors.length],fmtCr(v)+' Cr')).join('');
+
+  // type bars
+  const types={};
+  companies.forEach(c=>{types[c.type]=(types[c.type]||0)+1;});
+  const tymax=Math.max(...Object.values(types));
+  const tycol={'Listed – BSE/NSE':'#4f7cff','PSU':'#a78bfa','Private Unlisted':'#22d3ee'};
+  document.getElementById('type-bars').innerHTML=Object.entries(types).map(([t,v])=>barRow(t,v,tymax,tycol[t]||'#4f7cff',v+' companies')).join('');
+
+  // state bars
+  const states={};
+  projects.forEach(p=>{states[p.state]=(states[p.state]||0)+p.budget;});
+  const stmax=Math.max(...Object.values(states));
+  document.getElementById('state-bars').innerHTML=Object.entries(states).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([s,v],i)=>barRow(s,v,stmax,colors[i%colors.length],fmtCr(v)+' Cr')).join('');
+
+  // activity feed
+  const acts=[
+    {title:'MCA filing submitted',sub:'Tata Steel · CSR-2 Form',date:'2 days ago',col:'#2dd4a0'},
+    {title:'New project approved',sub:'Infosys · Healthcare initiative',date:'4 days ago',col:'#4f7cff'},
+    {title:'Budget disbursement',sub:'ITC Ltd · ₹8 Cr released',date:'6 days ago',col:'#f5a623'},
+    {title:'Audit completed',sub:'HUL · Project Shakti',date:'1 week ago',col:'#a78bfa'},
+    {title:'Impact report submitted',sub:'NTPC · Green Initiative',date:'1 week ago',col:'#2dd4a0'},
+    {title:'Filing deadline approaching',sub:'HDFC Bank · 30 days left',date:'',col:'#ff5c7a'},
+  ];
+  document.getElementById('activity-feed').innerHTML=acts.map(a=>`<div class="tl-item"><div class="tl-dot" style="background:${a.col}"></div><div class="tl-content"><div class="tl-title">${a.title}</div><div class="tl-sub">${a.sub}</div></div><div class="tl-date">${a.date}</div></div>`).join('');
+
+  // alert count
+  const atRisk=companies.filter(c=>{const m=c.profit*0.02;return c.spent<m;}).length;
+  document.getElementById('alert-count').textContent=atRisk+' alerts';
+}
+
+// ─────────────── PIPELINE ───────────────
+function renderPipeline(){
+  const stages=['Planning','Approved','Active','Reporting','Audited'];
+  const stageColors={'Planning':'var(--text3)','Approved':'var(--accent2)','Active':'var(--green)','Reporting':'var(--amber)','Audited':'var(--teal)'};
+  const stageBg={'Planning':'rgba(90,97,145,0.15)','Approved':'var(--accent-bg)','Active':'var(--green-bg)','Reporting':'var(--amber-bg)','Audited':'var(--teal-bg)'};
+  const board=document.getElementById('pipeline-board');
+  board.innerHTML=stages.map(stage=>{
+    const items=projects.filter(p=>p.stage===stage);
+    const cards=items.map(p=>{
+      const pct=p.budget>0?Math.round(p.spent/p.budget*100):0;
+      const days=p.deadline?daysDiff(p.deadline):null;
+      return `<div class="pipeline-card">
+        <div class="pc-company">${p.company.split(' ').slice(0,2).join(' ')}</div>
+        <div class="pc-project">${p.name}</div>
+        <div style="margin-bottom:6px">${progBar(pct,progColor(pct))}</div>
+        <div class="pc-meta">
+          <span class="pc-amount">${fmtCr(p.budget)} Cr</span>
+          <span class="pc-days" style="color:${days!==null&&days<30?'var(--red)':'var(--text3)'}">${days!==null?days+'d left':''}</span>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="pipeline-col">
+      <div class="pipeline-header">
+        <span class="pipeline-stage">${stage}</span>
+        <span class="pipeline-count" style="background:${stageBg[stage]};color:${stageColors[stage]}">${items.length}</span>
+      </div>
+      <div class="pipeline-body">${cards||'<div style="font-size:12px;color:var(--text3);text-align:center;padding:12px">No projects</div>'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────── COMPANIES ───────────────
+function getFilteredCompanies(){
+  return companies.filter(c=>{
+    if(coFilter.type&&c.type!==coFilter.type)return false;
+    if(coFilter.sector&&c.sector!==coFilter.sector)return false;
+    if(coFilter.status){
+      const mandate=c.profit*0.02;const gap=c.spent-mandate;
+      const status=gap>=0?'Compliant':gap>=-5?'At Risk':'Non-Compliant';
+      if(status!==coFilter.status)return false;
+    }
+    if(coFilter.search&&!(c.name+c.sector+c.state+c.type).toLowerCase().includes(coFilter.search))return false;
+    return true;
+  });
+}
+function filterCompanies(k,v){coFilter[k]=v;coPage=1;renderCompanies();}
+function renderCompanies(){
+  const list=getFilteredCompanies();
+  const total=list.length,start=(coPage-1)*PER_PAGE,end=Math.min(start+PER_PAGE,total);
+  const page=list.slice(start,end);
+  document.getElementById('co-count').textContent=`(${total})`;
+  document.getElementById('co-page-info').textContent=`Showing ${start+1}–${end} of ${total}`;
+  document.getElementById('companies-tbody').innerHTML=page.map(c=>{
+    const mandate=parseFloat((c.profit*0.02).toFixed(1));
+    const gap=parseFloat((c.spent-mandate).toFixed(1));
+    const days=c.deadline?daysDiff(c.deadline):null;
+    return `<tr>
+      <td><div style="font-weight:500">${c.name}</div><div class="td-muted">${c.cin||''}</div></td>
+      <td>${typeBadge(c.type)}</td>
+      <td class="td-secondary">${c.sector}</td>
+      <td>${fmt(c.profit)}</td>
+      <td style="color:var(--amber)">${fmt(mandate)}</td>
+      <td>${fmt(c.spent)}</td>
+      <td style="color:${gap>=0?'var(--green)':'var(--red)'};font-weight:500">${gap>=0?'+':''}${fmt(gap)} Cr</td>
+      <td style="text-align:center">${c.projects||0}</td>
+      <td>${statusBadge(c)}</td>
+      <td><div style="font-size:12px;color:${days!==null&&days<30?'var(--red)':'var(--text2)'}">${c.deadline||'—'}</div><div class="td-muted">${c.filed==='Yes'?'✓ Filed':'Pending'}</div></td>
+    </tr>`;
+  }).join('');
+  renderPagination('co',Math.ceil(total/PER_PAGE));
+  // populate sector filter
+  const sectors=[...new Set(companies.map(c=>c.sector))].sort();
+  const sf=document.getElementById('sector-filter');
+  const cur=sf.value;
+  sf.innerHTML='<option value="">All sectors</option>'+sectors.map(s=>`<option${s===cur?' selected':''}>${s}</option>`).join('');
+}
+
+// ─────────────── PROJECTS ───────────────
+function getFilteredProjects(){
+  return projects.filter(p=>{
+    if(prFilter.stage&&p.stage!==prFilter.stage)return false;
+    if(prFilter.theme&&p.theme!==prFilter.theme)return false;
+    if(prFilter.state&&p.state!==prFilter.state)return false;
+    if(prFilter.search&&!(p.name+p.company+p.theme+p.state).toLowerCase().includes(prFilter.search))return false;
+    return true;
+  });
+}
+function filterProjects(k,v){prFilter[k]=v;prPage=1;renderProjects();}
+function renderProjects(){
+  const list=getFilteredProjects();
+  const total=list.length,start=(prPage-1)*PER_PAGE,end=Math.min(start+PER_PAGE,total);
+  const page=list.slice(start,end);
+  document.getElementById('pr-count').textContent=`(${total})`;
+  document.getElementById('pr-page-info').textContent=`Showing ${start+1}–${end} of ${total}`;
+  document.getElementById('projects-tbody').innerHTML=page.map(p=>{
+    const pct=p.budget>0?Math.round(p.spent/p.budget*100):0;
+    const days=p.deadline?daysDiff(p.deadline):null;
+    return `<tr>
+      <td><div style="font-weight:500">${p.name}</div><div class="td-muted">${p.sdg||''}</div></td>
+      <td class="td-secondary">${p.company}</td>
+      <td><span class="badge b-blue" style="font-size:10px">${p.theme}</span></td>
+      <td class="td-secondary">${p.state}</td>
+      <td>${fmt(p.budget)}</td>
+      <td>${fmt(p.spent)}</td>
+      <td style="min-width:100px">${progBar(pct,progColor(pct))}</td>
+      <td>${p.benef>0?p.benef.toLocaleString('en-IN'):'—'}</td>
+      <td>${stageBadge(p.stage)}</td>
+      <td style="font-size:12px;color:${days!==null&&days<30?'var(--red)':'var(--text2)'}">${p.deadline||'—'}</td>
+    </tr>`;
+  }).join('');
+  renderPagination('pr',Math.ceil(total/PER_PAGE));
+  // populate filters
+  const themes=[...new Set(projects.map(p=>p.theme))].sort();
+  const tf=document.getElementById('theme-filter');const tc=tf.value;
+  tf.innerHTML='<option value="">All themes</option>'+themes.map(t=>`<option${t===tc?' selected':''}>${t}</option>`).join('');
+  const states=[...new Set(projects.map(p=>p.state))].sort();
+  const stf=document.getElementById('state-filter');const stc=stf.value;
+  stf.innerHTML='<option value="">All states</option>'+states.map(s=>`<option${s===stc?' selected':''}>${s}</option>`).join('');
+}
+
+// ─────────────── PAGINATION ───────────────
+function renderPagination(key,totalPages){
+  const cur=key==='co'?coPage:prPage;
+  const nums=document.getElementById(key+'-page-nums');
+  let html='';
+  for(let i=1;i<=Math.min(totalPages,7);i++){
+    html+=`<button class="page-btn${i===cur?' active':''}" onclick="${key==='co'?'coPage':'prPage'}=${i};render${key==='co'?'Companies':'Projects'}()">${i}</button>`;
+  }
+  nums.innerHTML=html;
+}
+function changePage(key,dir){
+  if(key==='co'){const list=getFilteredCompanies();const max=Math.ceil(list.length/PER_PAGE);coPage=Math.max(1,Math.min(coPage+dir,max));renderCompanies();}
+  else{const list=getFilteredProjects();const max=Math.ceil(list.length/PER_PAGE);prPage=Math.max(1,Math.min(prPage+dir,max));renderProjects();}
+}
+
+// ─────────────── FUNDING ───────────────
+function filterFunding(v){fundFilter=v;renderFunding();}
+function renderFunding(){
+  const corpus=companies.reduce((a,c)=>a+c.budget,0);
+  const disbursed=projects.reduce((a,p)=>a+p.spent,0);
+  const sanctioned=projects.reduce((a,p)=>a+p.budget,0);
+  const pending=sanctioned-disbursed;
+  const unspent=corpus-disbursed;
+  document.getElementById('f-corpus').textContent=fmtCr(corpus)+' Cr';
+  document.getElementById('f-disbursed').textContent=fmtCr(disbursed)+' Cr';
+  document.getElementById('f-pct').textContent=Math.round(disbursed/corpus*100)+'% of corpus';
+  document.getElementById('f-pending').textContent=fmtCr(Math.max(0,pending))+' Cr';
+  document.getElementById('f-unspent').textContent=fmtCr(Math.max(0,unspent))+' Cr';
+
+  let list=projects;
+  if(fundFilter){
+    if(fundFilter==='Disbursed')list=projects.filter(p=>Math.round(p.spent/p.budget*100)>=90);
+    else if(fundFilter==='Pending Approval')list=projects.filter(p=>p.stage==='Planning');
+    else if(fundFilter==='Approved')list=projects.filter(p=>p.stage==='Approved');
+    else if(fundFilter==='Unspent – Transfer Required'){list=projects.filter(p=>{const days=daysDiff(p.deadline);return days<0&&p.spent<p.budget;});}
+  }
+  document.getElementById('funding-tbody').innerHTML=list.slice(0,20).map(p=>{
+    const unspent=Math.max(0,parseFloat((p.budget-p.spent).toFixed(1)));
+    const days=p.deadline?daysDiff(p.deadline):null;
+    const needsTransfer=unspent>0&&days!==null&&days<0;
+    let fundStatus,sec135;
+    if(p.stage==='Planning'){fundStatus=`<span class="badge b-gray">Pending Approval</span>`;sec135=`<span class="badge b-gray">—</span>`;}
+    else if(p.spent/p.budget>=0.9){fundStatus=`<span class="badge b-green">Disbursed</span>`;sec135=`<span class="badge b-green">Compliant</span>`;}
+    else if(needsTransfer){fundStatus=`<span class="badge b-red">Unspent</span>`;sec135=`<span class="badge b-red">Transfer Required</span>`;}
+    else{fundStatus=`<span class="badge b-amber">In Progress</span>`;sec135=`<span class="badge b-amber">On Track</span>`;}
+    return `<tr>
+      <td style="font-weight:500">${p.company}</td>
+      <td>${p.name}</td>
+      <td>${fmt(p.budget)}</td>
+      <td>${fmt(p.spent)}</td>
+      <td>${fmt(p.spent)}</td>
+      <td style="color:${unspent>0?'var(--amber)':'var(--green)'}">${fmt(unspent)}</td>
+      <td>${fundStatus}</td>
+      <td>${sec135}</td>
+      <td style="font-size:12px;color:${days!==null&&days<30?'var(--red)':'var(--text2)'}">${p.deadline||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────── COMPLIANCE ───────────────
+function filterCompliance(v){compFilter=v;renderCompliance();}
+function renderCompliance(){
+  const total=companies.length;
+  const compliant=companies.filter(c=>c.spent>=c.profit*0.02).length;
+  const filed=companies.filter(c=>c.filed==='Yes').length;
+  const atRisk=companies.filter(c=>{const g=c.spent-(c.profit*0.02);return g<0&&g>=-5;}).length;
+  const nonComp=companies.filter(c=>c.spent<c.profit*0.02-5).length;
+  document.getElementById('comp-rate').textContent=Math.round(compliant/total*100)+'%';
+  document.getElementById('comp-rate-sub').textContent=compliant+' of '+total+' companies compliant';
+  document.getElementById('comp-filed').textContent=Math.round(filed/total*100)+'%';
+  document.getElementById('comp-filed-sub').textContent=filed+' CSR-2 forms submitted';
+  document.getElementById('comp-risk').textContent=nonComp+atRisk;
+
+  let list=companies;
+  if(compFilter==='Compliant')list=companies.filter(c=>c.spent>=c.profit*0.02);
+  else if(compFilter==='At Risk')list=companies.filter(c=>{const g=c.spent-(c.profit*0.02);return g<0&&g>=-5;});
+  else if(compFilter==='Non-Compliant')list=companies.filter(c=>c.spent<c.profit*0.02-5);
+
+  document.getElementById('compliance-tbody').innerHTML=list.slice(0,20).map(c=>{
+    const mandate=parseFloat((c.profit*0.02).toFixed(1));
+    const gap=parseFloat((c.spent-mandate).toFixed(1));
+    return `<tr>
+      <td style="font-weight:500">${c.name}</td>
+      <td>${typeBadge(c.type)}</td>
+      <td>${fmt(mandate)}</td>
+      <td>${fmt(c.spent)}</td>
+      <td style="color:${gap>=0?'var(--green)':'var(--red)'};font-weight:500">${gap>=0?'+':''}${fmt(gap)} Cr</td>
+      <td>${c.filed==='Yes'?'<span class="badge b-green">Filed</span>':'<span class="badge b-red">Pending</span>'}</td>
+      <td><span class="badge b-green">Passed</span></td>
+      <td>${c.committee==='Yes'?'<span class="badge b-green">Formed</span>':'<span class="badge b-red">Missing</span>'}</td>
+      <td>${c.spent>=c.profit*0.02?'<span class="badge b-green">Done</span>':'<span class="badge b-amber">Pending</span>'}</td>
+      <td>${statusBadge(c)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────── REPORTING ───────────────
+function renderReporting(){
+  const totalBenef=projects.reduce((a,p)=>a+p.benef,0);
+  const eduBenef=projects.filter(p=>p.theme==='Education').reduce((a,p)=>a+p.benef,0);
+  const healthBenef=projects.filter(p=>p.theme==='Healthcare').reduce((a,p)=>a+p.benef,0);
+  const trees=380000;
+  document.getElementById('ir-benef').textContent=totalBenef.toLocaleString('en-IN');
+  document.getElementById('ir-edu').textContent=eduBenef.toLocaleString('en-IN');
+  document.getElementById('ir-health').textContent=healthBenef.toLocaleString('en-IN');
+  document.getElementById('ir-env').textContent=trees.toLocaleString('en-IN');
+
+  // theme impact bars
+  const thBenef={};
+  projects.forEach(p=>{thBenef[p.theme]=(thBenef[p.theme]||0)+p.benef;});
+  const max=Math.max(...Object.values(thBenef));
+  const colors=['#4f7cff','#2dd4a0','#f5a623','#ff5c7a','#a78bfa','#22d3ee','#f97316','#84cc16'];
+  document.getElementById('impact-theme-bars').innerHTML=Object.entries(thBenef).sort((a,b)=>b[1]-a[1]).map(([t,v],i)=>
+    `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px"><span>${t}</span><span style="color:var(--text3)">${v.toLocaleString('en-IN')}</span></div><div style="background:var(--surface3);border-radius:3px;height:5px;overflow:hidden"><div style="width:${Math.round(v/max*100)}%;height:100%;background:${colors[i%colors.length]};border-radius:3px"></div></div></div>`).join('');
+
+  // audit status
+  const auditCounts={'Completed':0,'In Progress':0,'Pending':0,'Not Required':0};
+  projects.forEach(p=>{auditCounts[p.audit]=(auditCounts[p.audit]||0)+1;});
+  const acol={'Completed':'var(--green)','In Progress':'var(--amber)','Pending':'var(--text3)','Not Required':'var(--teal)'};
+  document.getElementById('audit-status').innerHTML=Object.entries(auditCounts).map(([k,v])=>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text2)">${k}</span><span style="font-size:15px;font-weight:500;color:${acol[k]}">${v} projects</span></div>`).join('');
+
+  // reporting table
+  document.getElementById('reporting-tbody').innerHTML=projects.map(p=>`<tr>
+    <td style="font-weight:500">${p.name}</td>
+    <td class="td-secondary">${p.company}</td>
+    <td><span class="badge b-blue" style="font-size:10px">${p.theme}</span></td>
+    <td>${fmt(p.spent)}</td>
+    <td>${p.benef>0?p.benef.toLocaleString('en-IN'):'—'}</td>
+    <td>${p.benef>0?Math.round(p.benef*2.5).toLocaleString('en-IN'):'—'}</td>
+    <td style="font-size:11px;color:var(--text2)">${p.sdg||'—'}</td>
+    <td>${auditBadge(p.audit)}</td>
+    <td>${p.stage==='Audited'||p.stage==='Reporting'?'<span class="badge b-green">Submitted</span>':'<span class="badge b-gray">Pending</span>'}</td>
+  </tr>`).join('');
+}
+
+// ─────────────── ADD ENTRY ───────────────
+function addCompany(){
+  const name=document.getElementById('ac-name').value.trim();
+  if(!name){document.getElementById('ac-msg').innerHTML='<span style="color:var(--red)">Company name is required.</span>';return;}
+  const profit=parseFloat(document.getElementById('ac-profit').value)||0;
+  const budget=parseFloat(document.getElementById('ac-budget').value)||0;
+  companies.push({name,cin:document.getElementById('ac-cin').value,type:document.getElementById('ac-type').value,sector:document.getElementById('ac-sector').value,profit,budget,spent:0,state:document.getElementById('ac-state').value,committee:document.getElementById('ac-committee').value,deadline:document.getElementById('ac-deadline').value,filed:document.getElementById('ac-filed').value,projects:0});
+  document.getElementById('ac-msg').innerHTML='<span style="color:var(--green)">Company saved successfully!</span>';
+  clearCompanyForm();
+}
+function clearCompanyForm(){['ac-name','ac-cin','ac-profit','ac-budget','ac-deadline'].forEach(id=>{document.getElementById(id).value='';});document.getElementById('ac-msg').innerHTML='';}
+
+function addProject(){
+  const name=document.getElementById('ap-name').value.trim();
+  const company=document.getElementById('ap-company').value.trim();
+  if(!name||!company){document.getElementById('ap-msg').innerHTML='<span style="color:var(--red)">Project name and company are required.</span>';return;}
+  const budget=parseFloat(document.getElementById('ap-budget').value)||0;
+  const spent=parseFloat(document.getElementById('ap-spent').value)||0;
+  projects.push({name,company,theme:document.getElementById('ap-theme').value,stage:document.getElementById('ap-stage').value,budget,spent,benef:parseInt(document.getElementById('ap-benef').value)||0,state:document.getElementById('ap-state').value,deadline:document.getElementById('ap-deadline').value,audit:document.getElementById('ap-audit').value,sdg:document.getElementById('ap-sdg').value,notes:document.getElementById('ap-notes').value});
+  document.getElementById('ap-msg').innerHTML='<span style="color:var(--green)">Project saved successfully!</span>';
+  clearProjectForm();
+}
+function clearProjectForm(){['ap-name','ap-company','ap-budget','ap-spent','ap-benef','ap-deadline','ap-sdg','ap-notes'].forEach(id=>{document.getElementById(id).value='';});document.getElementById('ap-msg').innerHTML='';}
+
+// ─────────────── INIT ───────────────
+renderDashboard();
+</script>
+</body>
+</html>
